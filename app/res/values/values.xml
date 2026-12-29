@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Double Tap Power</string>
+    <string name="description">Double tap to turn the screen off and on</string>
+    <string-array name="scope">
+        <item>android</item>
+        <item>com.android.systemui</item>
+        <item>com.android.settings</item>
+        <item>com.android.launcher3</item>
+        <item>com.google.android.apps.nexuslauncher</item>
+        <item>com.sec.android.app.launcher</item>
+        <item>com.miui.home</item>
+        <item>com.mi.android.globallauncher</item>
+        <item>com.oppo.launcher</item>
+        <item>com.android.launcher</item>
+        <item>net.oneplus.launcher</item>
+        <item>com.motorola.launcher3</item>
+        <item>com.transsion.hilauncher</item>
+        <item>com.transsion.XOSLauncher</item>
+        <item>com.huawei.android.launcher</item>
+        <item>com.bbk.launcher2</item>
+    </string-array>
+</resources>

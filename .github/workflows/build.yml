@@ -1,0 +1,47 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and sign
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.KS_PASS }}
+          VERSION_CODE: ${{ github.run_number }}
+          KEYSTORE: ${{ runner.temp }}/key.p12
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$KEYSTORE"
+          bash build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DoubleTapPower
+          path: build/DoubleTapPower.apk
+          if-no-files-found: error
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: DoubleTapPower
+      - name: Start emulator and test
+        run: |
+          sudo chmod 666 /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
+          IMG="system-images;android-34;default;x86_64"
+          (yes || true) | sdkmanager --install emulator "$IMG" > /dev/null
+          echo no | avdmanager create avd -n t -k "$IMG" --force
+          emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          timeout 400 bash -c 'adb wait-for-device; until [ "$(adb shell getprop sys.boot_completed | tr -d "\r")" = 1 ]; do sleep 3; done' || { tail -30 emu.log; exit 1; }
+          sleep 10
+          bash smoke.sh
